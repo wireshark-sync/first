@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, Camera, Crosshair, Pause, Play, SlidersHorizontal } from "lucide-react";
 import styles from "./vision-command-center.module.css";
 
-type Target = { id: string; kind: string; confidence: number; x: number; y: number; velocity: number; speed: number; width: number; height: number; color: string };
+type Target = { id: string; kind: string; confidence: number; x: number; y: number; velocity: number; speed: number; width: number; height: number; color: string; plate?: string; plateConfidence?: number };
 const TARGETS: Target[] = [
-  { id: "C-104", kind: "CAR", confidence: 98.6, x: 105, y: 344, velocity: 13, speed: 18, width: 106, height: 44, color: "#8cbbcc" },
-  { id: "T-208", kind: "TRUCK", confidence: 96.4, x: 407, y: 292, velocity: 9, speed: 12, width: 116, height: 62, color: "#b3b8ad" },
+  { id: "C-104", kind: "CAR", confidence: 98.6, x: 105, y: 344, velocity: 13, speed: 18, width: 106, height: 44, color: "#8cbbcc", plate: "DL 8C AB 4176", plateConfidence: 97.9 },
+  { id: "T-208", kind: "TRUCK", confidence: 96.4, x: 407, y: 292, velocity: 9, speed: 12, width: 116, height: 62, color: "#b3b8ad", plate: "MH 12 KT 2084", plateConfidence: 96.8 },
   { id: "P-301", kind: "PERSON", confidence: 97.2, x: 142, y: 247, velocity: 3, speed: 4.2, width: 24, height: 44, color: "#bac7ca" },
   { id: "P-302", kind: "PERSON", confidence: 98.1, x: 315, y: 249, velocity: -2.5, speed: 3.5, width: 24, height: 44, color: "#8db4b7" },
   { id: "P-303", kind: "PERSON", confidence: 97.5, x: 472, y: 243, velocity: 2.8, speed: 3.9, width: 24, height: 44, color: "#b0a5bb" },
@@ -30,12 +30,14 @@ function Vehicle({ truck, color }: { truck: boolean; color: string }) {
       <path d="M-53 -55 H12 M-53 -50 H12" stroke="#dce2d7" opacity=".4" />
       <path className={styles.dayAccent} d="M-51 -24 H10" stroke="#be9056" strokeWidth="3" />
       <rect x="-55" y="-19" width="112" height="9" rx="2" fill="#536674" />
+      <rect x="44" y="-22" width="13" height="5" rx="1" fill="#e9e4c5" stroke="#657c83" strokeWidth=".7" />
       <rect x="49" y="-24" width="7" height="5" rx="1" fill="var(--scene-truck-light, #ecdcb4)" />
     </> : <>
       <path d="M-52 -21 L-43 -25 L-25 -42 H12 L31 -26 L48 -22 Q54 -20 53 -13 L48 -9 H-49 Q-55 -12 -52 -21Z" fill={color} stroke="#b5d6df" strokeWidth=".7" />
       <path d="M-22 -38 H-5 V-26 H-34Z M0 -38 H10 L25 -26 H0Z" fill="#223f52" />
       <path d="M-3 -24 V-12 M-44 -19 H43" stroke="#5d879c" strokeWidth="1" />
       <path d="M1 -22 H8" stroke="#d5e7e8" strokeWidth="2" />
+      <rect x="34" y="-16" width="15" height="5" rx="1" fill="#e9e4c5" stroke="#657c83" strokeWidth=".7" />
       <rect x="46" y="-21" width="7" height="4" rx="1" fill="var(--scene-car-light, #f5e4b5)" />
       <rect x="-52" y="-21" width="4" height="4" rx="1" fill="var(--scene-tail-light, #b77e7a)" />
     </>}
@@ -104,6 +106,7 @@ export function VisionCommandCenter({ darkTheme = true }: { darkTheme?: boolean 
   const [paused, setPaused] = useState(false);
   const [detection, setDetection] = useState(true);
   const [tracking, setTracking] = useState(true);
+  const [lpr, setLpr] = useState(true);
   const [boxes, setBoxes] = useState(true);
   const [paths, setPaths] = useState(false);
   const [heatmap, setHeatmap] = useState(false);
@@ -118,8 +121,8 @@ export function VisionCommandCenter({ darkTheme = true }: { darkTheme?: boolean 
   const root = useRef<HTMLElement>(null);
   const scene = useRef<SVGSVGElement>(null);
   const elapsed = useRef(0);
-  const clock = useRef({ paused, detection, tracking, mobile });
-  useEffect(() => { clock.current = { paused, detection, tracking, mobile }; }, [paused, detection, tracking, mobile]);
+  const clock = useRef({ paused, detection, tracking, mobile, lpr });
+  useEffect(() => { clock.current = { paused, detection, tracking, mobile, lpr }; }, [paused, detection, tracking, mobile, lpr]);
 
   useEffect(() => {
     const media = matchMedia("(max-width: 600px)");
@@ -175,7 +178,7 @@ export function VisionCommandCenter({ darkTheme = true }: { darkTheme?: boolean 
           lastEvent = elapsed.current;
           const active = clock.current.mobile ? [TARGETS[0], TARGETS[2], TARGETS[3]] : TARGETS;
           const target = active[eventIndex++ % active.length];
-          const text = !clock.current.detection ? "[SYSTEM] Detection disabled" : clock.current.tracking ? `[TRACK] ${target.id} updated` : `[DETECT] ${target.kind} · ${target.confidence}%`;
+          const text = !clock.current.detection ? "[SYSTEM] Detection disabled" : clock.current.lpr && target.plate && eventIndex % 3 === 1 ? `[PLATE] ${target.id} plate localized` : clock.current.lpr && target.plate && eventIndex % 3 === 2 ? `[OCR] ${target.plate} recognized` : clock.current.tracking ? `[TRACK] ${target.id} updated` : `[DETECT] ${target.kind} · ${target.confidence}%`;
           setEvents(current => [{ time: stamp(elapsed.current), text }, ...current].slice(0, 2));
         }
       }
@@ -197,6 +200,10 @@ export function VisionCommandCenter({ darkTheme = true }: { darkTheme?: boolean 
     return () => { cancelAnimationFrame(frame); observer.disconnect(); svg.removeEventListener("vision-clock", onControl); document.removeEventListener("visibilitychange", start); motion.removeEventListener("change", onMotion); };
   }, []);
 
+  useEffect(() => {
+    clock.current = { paused, detection, tracking, mobile, lpr };
+  }, [paused, detection, tracking, mobile, lpr]);
+
   useEffect(() => { scene.current?.dispatchEvent(new Event("vision-clock")); }, [paused]);
   useEffect(() => { if (mobile && (selected === "T-208" || selected === "P-303")) setSelected(null); }, [mobile, selected]);
 
@@ -208,6 +215,7 @@ export function VisionCommandCenter({ darkTheme = true }: { darkTheme?: boolean 
   const toggles = [
     { name: "Detection", value: detection, set: setDetection, hint: "Enable simulated detections and confidence analytics" },
     { name: "Tracking", value: tracking, set: setTracking, hint: "Associate detections with persistent IDs and movement paths" },
+    { name: "LPR / Plate OCR", value: lpr, set: setLpr, hint: "Localize vehicle plates and show simulated OCR recognition" },
     { name: "Bounding Boxes", value: boxes, set: setBoxes, hint: "Show or hide detection outlines" },
     { name: "Paths", value: paths, set: setPaths, hint: "Show recent movement trails while detection and tracking are enabled" },
     { name: "Heatmap", value: heatmap, set: setHeatmap, hint: "Show simulated activity density along traffic lanes and the sidewalk" },
@@ -243,25 +251,31 @@ export function VisionCommandCenter({ darkTheme = true }: { darkTheme?: boolean 
                   <text x="5" y="12.5" fill="#b7e1df" fontSize="11" fontFamily="ui-monospace,monospace">{target.kind} {tracking ? target.id : ""}{!mobile && ` · ${target.confidence}%`}</text>
                 </g>
               </g>
+              {target.plate && <g className={styles.plateDetection} visibility={detection && boxes && lpr ? "visible" : "hidden"} pointerEvents="none" data-plate-box={target.id}>
+                <rect x={i === 1 ? 37 : 31} y={i === 1 ? -25 : -18} width="18" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                <g transform={`translate(${i === 1 ? 37 : 31} ${i === 1 ? -39 : -32})`}><rect width="76" height="12" rx="2" fill="#26352d" fillOpacity=".95" /><text x="4" y="8.5" fill="#d8e7a4" fontSize="8" fontFamily="ui-monospace,monospace">LP · {target.plateConfidence}%</text></g>
+              </g>}
             </g>; })}
             <line data-scan="true" x1="0" x2="640" y1="35" y2="35" stroke="#92d2d4" strokeWidth="2" opacity={intensity / 100 * .55} pointerEvents="none" />
           </g>
         </svg>
         <div className={styles.sceneCaption}><span><Crosshair size={12} /> {selected ? `${selected} selected` : "Click an object to inspect"}</span><span>{heatmap ? "ACTIVITY DENSITY · SIMULATED" : "ILLUSTRATED CITY / NO CAMERA ACCESS"}</span></div>
       </div>
-      <div className={styles.toggles}>{toggles.map((toggle, i) => <button type="button" key={toggle.name} className={i > 1 ? styles.extraToggle : ""} aria-pressed={toggle.value} title={toggle.hint} onClick={() => toggle.set(!toggle.value)}><i />{toggle.name}</button>)}<button type="button" aria-label="Camera controls" title="Zoom and scan intensity" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}><SlidersHorizontal size={14} /></button></div>
+      <div className={styles.toggles}>{toggles.map((toggle, i) => <button type="button" key={toggle.name} className={i > 2 ? styles.extraToggle : ""} aria-pressed={toggle.value} title={toggle.hint} onClick={() => toggle.set(!toggle.value)}><i />{toggle.name}</button>)}<button type="button" aria-label="Camera controls" title="Zoom and scan intensity" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}><SlidersHorizontal size={14} /></button></div>
       <section className={styles.inspector} data-selected={!!current} aria-label="Object inspection">
         {current ? <><dl className={styles.details}>
           <div><dt>Class / ID</dt><dd>{current.kind} / {detection && tracking ? current.id : "—"}</dd></div>
           <div><dt>Confidence</dt><dd>{detection ? `${current.confidence}%` : "—"}</dd></div>
           <div><dt>Direction</dt><dd>{current.velocity > 0 ? "Right / East" : "Left / West"}</dd></div>
           <div><dt>Speed / Status</dt><dd>{current.speed} km/h · {status}</dd></div>
+          {current.plate && <><div><dt>Plate detected</dt><dd>{detection && lpr ? "Yes" : "No"}</dd></div><div><dt>Plate / OCR</dt><dd>{detection && lpr ? `${current.plate} · ${current.plateConfidence}%` : "—"}</dd></div></>}
         </dl><button type="button" onClick={() => setSelected(null)} aria-label="Clear selected object">×</button></> : <p>Click an object to inspect</p>}
       </section>
-      <div className={styles.analytics} aria-label="Live analytics"><span>Objects <strong>{count}</strong></span><span>Vehicles <strong>{detection ? mobile ? 1 : 2 : 0}</strong></span><span>People <strong>{detection ? mobile ? 2 : 3 : 0}</strong></span><span>Confidence <strong>{detection ? `${confidence}%` : "—"}</strong></span></div>
+      {detection && lpr && <section className={styles.ocrPanel} aria-label="License plate OCR"><span className={styles.ocrIcon}>LP</span><div><small>LICENSE PLATE · OCR</small><strong>{telemetry.time < 1.2 && !paused ? "Reading…" : (visibleTargets.find(t => t.plate)?.plate ?? "—")}</strong></div><em>{telemetry.time < 1.2 && !paused ? "SCANNING" : "✓ CONFIRMED"}</em></section>}
+      <div className={styles.analytics} aria-label="Live analytics"><span>Objects <strong>{count}</strong></span><span>Vehicles <strong>{detection ? mobile ? 1 : 2 : 0}</strong></span><span>People <strong>{detection ? mobile ? 2 : 3 : 0}</strong></span><span>Confidence <strong>{detection ? `${confidence}%` : "—"}</strong></span><span>Plates <strong>{detection && lpr ? mobile ? 1 : 2 : 0}</strong></span></div>
       <div className={styles.adjustments}>
 
-        {advanced && <div className={styles.sliders}><label>Zoom <output>{zoom.toFixed(1)}×</output><input aria-label="Camera zoom" type="range" min="1" max="1.5" step="0.1" value={zoom} onChange={e => setZoom(+e.target.value)} /></label><label>Scan intensity <output>{intensity}%</output><input aria-label="Scan intensity" type="range" min="0" max="100" value={intensity} onChange={e => setIntensity(+e.target.value)} /></label><div className={styles.mobileToggles}>{toggles.slice(2).map(toggle => <button type="button" key={toggle.name} aria-pressed={toggle.value} onClick={() => toggle.set(!toggle.value)}>{toggle.name}</button>)}</div></div>}
+        {advanced && <div className={styles.sliders}><label>Zoom <output>{zoom.toFixed(1)}×</output><input aria-label="Camera zoom" type="range" min="1" max="1.5" step="0.1" value={zoom} onChange={e => setZoom(+e.target.value)} /></label><label>Scan intensity <output>{intensity}%</output><input aria-label="Scan intensity" type="range" min="0" max="100" value={intensity} onChange={e => setIntensity(+e.target.value)} /></label><div className={styles.mobileToggles}>{toggles.slice(3).map(toggle => <button type="button" key={toggle.name} aria-pressed={toggle.value} onClick={() => toggle.set(!toggle.value)}>{toggle.name}</button>)}</div></div>}
       </div>
       <section className={styles.events} aria-label="Simulated event stream"><div className={styles.panelTitle}><span>EVENT STREAM</span><span>{stamp(telemetry.time)} / {paused ? "PAUSED" : reduced ? "REDUCED MOTION" : "SIMULATION TIME"}</span></div><div className={styles.eventRows}>{events.map(event => <p key={`${event.time}-${event.text}`}><time>{event.time}</time>{event.text}</p>)}</div></section>
       <footer className={styles.footer}>SIMULATED DATA · NO MODEL CONNECTED<a href="#projects">Explore the project work</a></footer>
