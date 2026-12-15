@@ -1,58 +1,44 @@
+const skillGroups = [
+  {
+    name: "Artificial Intelligence",
+    items: ["AI Applications", "Intelligent Monitoring Concepts"],
+  },
+  {
+    name: "Computer Vision",
+    items: ["Computer Vision", "Visual Data Interpretation", "Object Detection Fundamentals"],
+  },
+  {
+    name: "Video Analytics",
+    items: ["Real-Time Video Analytics Concepts", "Temporal Visual Analysis"],
+  },
+  {
+    name: "Engineering Practices",
+    items: ["Technical Documentation", "Requirements Analysis", "Testing and Validation Concepts", "Reliability Evaluation"],
+  },
+];
+
 export function Expertise() {
-  const skills = {
-    "Computer Vision": [
-      "Image Processing",
-      "Object Detection",
-      "Face Recognition",
-      "Video Analysis",
-      "Deep Learning",
-      "OpenCV & TensorFlow",
-    ],
-    "Full Stack Development": [
-      "Next.js & React",
-      "Node.js & Express",
-      "TypeScript",
-      "Database Design",
-      "RESTful APIs",
-      "Cloud Deployment",
-    ],
-    "Software Engineering": [
-      "System Design",
-      "Algorithm Development",
-      "Software Architecture",
-      "Testing & Debugging",
-      "Git & Version Control",
-      "Performance Optimization",
-    ],
-  };
-
   return (
-    <section id="expertise" className="py-20 md:py-32 px-4 bg-secondary/20">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-balance">
-            Expertise & Skills
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl">
-            A comprehensive skillset spanning computer vision, full-stack development, and software engineering. Experienced in building production-ready systems that combine AI and web technologies.
-          </p>
+    <section id="expertise" className="bg-secondary/20 px-4 py-20 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 max-w-2xl">
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.16em] text-primary">Technical practice</p>
+          <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">Skills &amp; Focus Areas</h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">Areas developed through documented computer-vision project engagement and professional learning.</p>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {Object.entries(skills).map(([category, items]) => (
-            <div key={category} className="bg-secondary/50 border border-primary/20 rounded-lg p-6 hover:border-primary/40 transition-colors">
-              <h3 className="text-xl font-semibold text-primary mb-6">
-                {category}
-              </h3>
-              <ul className="space-y-3">
-                {items.map((skill) => (
-                  <li key={skill} className="flex items-start gap-3">
-                    <span className="text-primary mt-1">→</span>
-                    <span className="text-muted-foreground">{skill}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <div className="grid gap-x-10 md:grid-cols-2">
+          {skillGroups.map((group, index) => (
+            <article key={group.name} className="border-t border-border/70 py-6">
+              <div className="flex gap-5">
+                <span className="font-mono text-xs text-muted-foreground/65">0{index + 1}</span>
+                <div>
+                  <h3 className="font-semibold">{group.name}</h3>
+                  <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+                    {group.items.map((skill) => <li key={skill} className="text-sm text-muted-foreground">{skill}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
       </div>

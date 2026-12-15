@@ -1,8 +1,8 @@
 import { Nav } from "@/components/nav";
 import { Hero } from "@/components/hero";
-import { TechStack } from "@/components/tech-stack";
 import { Expertise } from "@/components/expertise";
 import { Projects } from "@/components/projects";
+import { Experience } from "@/components/experience";
 import { Contact } from "@/components/contact";
 import { Intro } from "@/components/intro";
 import { Starfield } from "@/components/starfield";
@@ -17,9 +17,9 @@ export default function Home() {
         <Intro />
         <Nav />
         <Hero />
-        <TechStack />
         <Expertise />
         <Projects />
+        <Experience />
         <Contact />
       </main>
     </>
