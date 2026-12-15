@@ -1,15 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
-import { renderCanvas } from "@/components/ui/canvas";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
-  useEffect(() => {
-    renderCanvas();
-  }, []);
-
   return (
     <section id="home" className="relative min-h-screen w-full overflow-hidden">
       <div className="relative z-10 flex flex-col items-center justify-center px-4 pt-32 pb-20 text-center md:pt-40">
@@ -64,10 +58,6 @@ export function Hero() {
         </div>
       </div>
 
-      <canvas
-        className="pointer-events-none absolute inset-0 w-full h-full"
-        id="canvas"
-      ></canvas>
     </section>
   );
 }

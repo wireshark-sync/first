@@ -79,7 +79,7 @@ export function TechStack() {
   }, [isPaused]);
 
   return (
-    <section className="py-20 md:py-32 px-4 md:px-6 bg-background">
+    <section className="py-20 md:py-32 px-4 md:px-6">
       <div className="max-w-7xl mx-auto">
         {/* Header - Premium minimal style */}
         <div className="text-center mb-16 md:mb-20">

@@ -8,8 +8,22 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: 'Ayush Tiwari | Computer Vision & Full Stack Developer',
-  description: 'Portfolio of Ayush Tiwari - Computer Vision specialist, Full Stack Developer, and Software Engineer. Explore projects, expertise, and contact information.',
+  metadataBase: new URL('https://tiwariayush.in'),
+  title: 'Ayush Tiwari | Computer Vision & Full-Stack Engineer',
+  description: 'Ayush Tiwari is a computer vision and full-stack engineer building intelligent, production-ready software. Explore his projects, technical expertise, and contact information.',
+  alternates: {
+    canonical: '/',
+  },
+  keywords: [
+    'Ayush Tiwari',
+    'computer vision engineer',
+    'full-stack developer',
+    'software engineer',
+    'computer vision projects',
+  ],
+  authors: [{ name: 'Ayush Tiwari', url: 'https://tiwariayush.in/' }],
+  creator: 'Ayush Tiwari',
+  publisher: 'Ayush Tiwari',
   icons: {
     icon: '/favicon.png',
     shortcut: '/favicon.png',
@@ -20,16 +34,16 @@ export const metadata: Metadata = {
     ]
   },
   openGraph: {
-    title: 'Ayush Tiwari | Computer Vision & Full Stack Developer',
-    description: 'Portfolio of Ayush Tiwari - Computer Vision specialist, Full Stack Developer, and Software Engineer. Explore projects, expertise, and contact information.',
-    url: 'https://tiwariayush.in/',
+    title: 'Ayush Tiwari | Computer Vision & Full-Stack Engineer',
+    description: 'Computer vision and full-stack engineering projects by Ayush Tiwari.',
+    url: '/',
     siteName: 'Ayush Tiwari',
     images: [
       {
-        url: 'https://tiwariayush.in/placeholder-logo.png',
-        width: 1200,
-        height: 630,
-        alt: 'Ayush Tiwari Portfolio'
+        url: '/IMG_5812.jpg',
+        width: 4284,
+        height: 5712,
+        alt: 'Portrait of Ayush Tiwari'
       }
     ],
     locale: 'en_US',
@@ -37,8 +51,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ayush Tiwari | Computer Vision & Full Stack Developer',
-    description: 'Portfolio of Ayush Tiwari - Computer Vision specialist and Full Stack Developer.',
+    title: 'Ayush Tiwari | Computer Vision & Full-Stack Engineer',
+    description: 'Computer vision and full-stack engineering projects by Ayush Tiwari.',
+    images: ['/IMG_5812.jpg'],
   },
   robots: {
     index: true,
@@ -50,31 +65,60 @@ export const metadata: Metadata = {
   }
 }
 
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://tiwariayush.in/#website',
+      url: 'https://tiwariayush.in/',
+      name: 'Ayush Tiwari',
+      inLanguage: 'en-US',
+      publisher: { '@id': 'https://tiwariayush.in/#person' },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': 'https://tiwariayush.in/#webpage',
+      url: 'https://tiwariayush.in/',
+      name: 'Ayush Tiwari | Computer Vision & Full-Stack Engineer',
+      isPartOf: { '@id': 'https://tiwariayush.in/#website' },
+      about: { '@id': 'https://tiwariayush.in/#person' },
+      inLanguage: 'en-US',
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://tiwariayush.in/#person',
+      name: 'Ayush Tiwari',
+      url: 'https://tiwariayush.in/',
+      image: 'https://tiwariayush.in/IMG_5812.jpg',
+      sameAs: [
+        'https://github.com/wireshark-sync',
+        'https://www.linkedin.com/in/ayushtiwari/',
+      ],
+      jobTitle: 'Computer Vision & Full Stack Developer',
+      knowsAbout: [
+        'Computer vision',
+        'Full-stack development',
+        'Software engineering',
+      ],
+    },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground overflow-x-hidden">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
             {/* JSON-LD for SEO */}
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "Person",
-              "name": "Ayush Tiwari",
-              "url": "https://tiwariayush.in",
-              "sameAs": [
-                "https://github.com/wireshark-sync",
-                "https://www.linkedin.com/in/ayushtiwari/"
-              ],
-              "jobTitle": "Computer Vision & Full Stack Developer",
-              "worksFor": {
-                "@type": "Organization",
-                "name": "Ayush Tiwari"
-              }
-            }) }} />
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+            />
             {children}
             {process.env.NODE_ENV === 'production' && <Analytics />}
             <a
