@@ -11,6 +11,7 @@ export function Nav() {
   const navLinks = [
     { label: "About", href: "#expertise", id: "expertise" },
     { label: "Projects", href: "#projects", id: "projects" },
+    { label: "Photos", href: "#photos", id: "photos" },
     { label: "Contact", href: "#contact", id: "contact" },
   ];
 
@@ -56,6 +57,7 @@ export function Nav() {
               className={`transition-colors ${active === link.id ? "text-primary font-semibold" : "text-muted-foreground hover:text-foreground"}`}
               aria-current={active === link.id ? "page" : undefined}
             >
+              {link.id === "photos" && <svg className="mr-1 inline-block h-4 w-4 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m4 17 5-5 3.5 3 2.5-2 5 4" /></svg>}
               {link.label}
             </a>
           ))}
@@ -95,6 +97,7 @@ export function Nav() {
                   className="block text-muted-foreground hover:text-foreground transition-colors py-2"
                   onClick={(e) => scrollToHash(e, link.href)}
                 >
+                  {link.id === "photos" && <svg className="mr-2 inline-block h-4 w-4 align-[-2px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="m4 17 5-5 3.5 3 2.5-2 5 4" /></svg>}
                   {link.label}
                 </a>
               ))}
