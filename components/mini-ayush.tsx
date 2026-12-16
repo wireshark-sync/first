@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
 import styles from "./mini-ayush.module.css";
 
 const greetings = { hello: "Hello! Welcome to my portfolio.", namaste: "Namaste! Aapka swagat hai." };
 type Pose = keyof typeof greetings | "idle";
-const key = "mini-ayush-session";
 
 export function MiniAyush() {
   const [visible, show] = useState(false);
@@ -16,15 +14,9 @@ export function MiniAyush() {
   const dock = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    let history = "";
-    try { history = sessionStorage.getItem(key) || ""; } catch {}
-    if (history === "dismissed") return;
     const timer = window.setTimeout(() => {
       show(true);
-      if (!history) {
-        try { sessionStorage.setItem(key, "seen"); } catch {}
-        replay(1);
-      }
+      replay(1);
     }, 1150);
     return () => clearTimeout(timer);
   }, []);
@@ -91,12 +83,9 @@ export function MiniAyush() {
     {pose !== "idle" && <output className={styles.bubble}>{greetings[pose]}</output>}
     <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => setHover(false)} onClick={() => replay(n => n + 1)}>
       <span className={styles.motion}>
-        <span className={styles.nam}><i className={styles.blink}/></span>
-        <span className={styles.hello}><i className={styles.body}/><i className={styles.arm}/><i className={styles.blink}/></span>
+        <span className={`${styles.pose} ${styles.nam}`} />
+        <span className={`${styles.pose} ${styles.hello}`} />
       </span>
     </button>
-    <div className={styles.controls}>
-      <button aria-label="Dismiss Mini Ayush" title="Dismiss Mini Ayush" onClick={() => { try { sessionStorage.setItem(key, "dismissed"); } catch {} show(false); }}><X/></button>
-    </div>
   </aside>;
 }

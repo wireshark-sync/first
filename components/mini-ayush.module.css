@@ -7,44 +7,27 @@
   z-index: 45;
   right: max(12px, env(safe-area-inset-right));
   bottom: 12px;
-  width: 106px;
+  width: 118px;
   color: var(--ink);
   animation: arrive .65s both;
 }
 :global(.light) .dock { --panel: #fff8ed; --edge: #d89e6566; --ink: #423c46; --halo: #f5b47966; }
-.character { display: block; width: 100%; height: 240px; cursor: pointer; }
-.motion { position: relative; display: block; height: 100%; width: auto; aspect-ratio: 211/510; margin: auto; transform-origin: center bottom; animation: breathe 4s ease-in-out infinite; filter: drop-shadow(0 2px 5px var(--halo)); }
-.hello,.nam,.body,.arm { position:absolute; inset:0; display:block; background-size:100% 100%; background-repeat:no-repeat; }
-.body,.arm { background-image:url('/mini-ayush/hello.webp'); }
-.body { clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,-2% 18%,29% 18%,29% 32%,20% 41%,3% 41%,-2% 32%,-2% 18%,0 0); }
-.arm { clip-path:polygon(-2% 18%,29% 18%,29% 32%,20% 41%,3% 41%,-2% 32%); transform-origin:12% 40%; }
-.hello {opacity:0;}
-.nam { width:86.73%; margin-inline:auto; background-image:url('/mini-ayush/namaste.webp'); opacity:1; transform-origin:50% 80%; }
-.hello,.nam {transition:opacity .36s ease;}
+.character { display: block; width: 100%; height: 268px; cursor: pointer; }
+.motion { position: relative; display: block; height: 100%; width: auto; aspect-ratio: 211/510; margin: auto; filter: drop-shadow(0 2px 5px var(--halo)); }
+.pose { position:absolute; inset:0; display:block; background-size:100% 100%; background-position:center; background-repeat:no-repeat; transition:opacity .24s ease; }
+.hello { background-image:url('/mini-ayush/hello.webp'); opacity:0; }
+.nam { width:86.73%; margin-inline:auto; background-image:url('/mini-ayush/namaste.webp'); opacity:1; }
 .dock[data-wave=true] .hello {opacity:1;}
 .dock[data-wave=true] .nam {opacity:0;}
-.dock[data-wave=true] .arm {animation:wave .88s ease-in-out infinite;}
-.dock[data-bow=true] .nam {animation:bow 1.65s ease-in-out;}
-.blink {position:absolute;left:32%;top:19%;width:7%;height:1.25%;border-radius:60%;background:#ce9c7a;box-shadow:1.34em -.1em #c99572;font-size:4.9cqw;opacity:0;animation:blink 5.1s linear infinite;}
-.motion {container-type:inline-size;}
-.hello .blink {left:42%;top:19.1%;box-shadow:3.8em -.45em #c99572;}
-.nam .blink {left:29%;top:18.8%;box-shadow:3.5em -.32em #c99572;}
-.bubble,.controls {background:var(--panel);border:1px solid var(--edge);box-shadow:0 3px 14px var(--halo);transition:background-color .35s,color .35s,border-color .35s;}
+.dock[data-bow=true] .nam {opacity:1;}
+.bubble {background:var(--panel);border:1px solid var(--edge);box-shadow:0 3px 14px var(--halo);transition:background-color .35s,color .35s,border-color .35s;}
 .bubble {position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;max-width:165px;border-radius:12px 12px 3px 12px;padding:7px 10px;font:500 12px/1.4 system-ui;}
-.controls {display:flex;justify-content:center;width:max-content;margin:auto;border-radius:20px;}
-.controls button {display:grid;place-items:center;width:30px;height:28px;cursor:pointer;}
-.controls svg {width:14px;height:14px;}
 .dock button:focus-visible {outline:2px solid #4c9cdb;outline-offset:2px;}
 @keyframes arrive {0%{opacity:0;transform:translateY(14px) scale(.9)}70%{transform:translateY(-3px)}100%{opacity:1;transform:none}}
-@keyframes breathe {50%{transform:translateY(-1px) scaleY(1.012) rotate(.5deg)}}
-@keyframes bow {45%{transform:perspective(250px) rotateX(13deg) scaleY(.95) translateY(2px)}}
-@keyframes wave {50%{transform:rotate(7deg)}}
-@keyframes blink {0%,93%,97%,100%{opacity:0}95%{opacity:1}}
 html:has(.dock[data-strip=true]){overflow:hidden}
-body:has(.dock[data-strip=true]){--mini-strip:clamp(84px,15dvh,128px);height:calc(100dvh - var(--mini-strip) - env(safe-area-inset-bottom));overflow-y:auto}
+body:has(.dock[data-strip=true]){--mini-strip:clamp(92px,17dvh,140px);height:calc(100dvh - var(--mini-strip) - env(safe-area-inset-bottom));overflow-y:auto}
 .dock[data-strip=true]{display:flex;align-items:center;justify-content:flex-end;gap:6px;right:10px;bottom:env(safe-area-inset-bottom);height:var(--mini-strip);width:auto;
   .character{height:calc(var(--mini-strip) - 4px);width:auto;aspect-ratio:211/510}
   .bubble{bottom:auto;right:calc(100% + 6px);width:max-content;max-width:min(180px,50vw)}
-  .controls button{width:32px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){.dock,.dock *{animation:none!important;transition:none!important}}
