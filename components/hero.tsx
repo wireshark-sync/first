@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { VisionCommandCenter } from "@/components/vision-command-center";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,9 @@ export function Hero() {
   const { theme } = useTheme();
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const lightTheme = theme === "light";
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const lightTheme = mounted && theme === "light";
 
   useEffect(() => {
     const section = sectionRef.current;

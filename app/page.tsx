@@ -7,6 +7,7 @@ import { Contact } from "@/components/contact";
 import { Intro } from "@/components/intro";
 import { Starfield } from "@/components/starfield";
 import { CursorTrail } from "@/components/cursor-trail";
+import { MiniAyush } from "@/components/mini-ayush";
 
 export default function Home() {
   return (
@@ -22,6 +23,7 @@ export default function Home() {
         <Experience />
         <Contact />
       </main>
+      <MiniAyush />
     </>
   );
 }
