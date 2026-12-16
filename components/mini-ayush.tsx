@@ -14,11 +14,14 @@ export function MiniAyush() {
   const dock = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
+    const arrive = () => {
       show(true);
-      replay(1);
-    }, 1150);
-    return () => clearTimeout(timer);
+    };
+    if (process.env.NODE_ENV !== "development") {
+      try { if (localStorage.getItem("introSeen")) arrive(); } catch { /* Intro will dispatch completion. */ }
+    }
+    window.addEventListener("mini-ayush-intro-complete", arrive);
+    return () => window.removeEventListener("mini-ayush-intro-complete", arrive);
   }, []);
 
   useEffect(() => {

@@ -1,0 +1,122 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color 700ms ease;
+}
+
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, color-mix(in oklab, var(--primary) 11%, transparent), transparent 44%);
+}
+
+.exiting {
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.exiting::before { opacity: 0; transition: opacity 700ms ease; }
+.exiting .loading { opacity: 0; }
+.exiting .entrance.ready {
+  animation: none;
+  opacity: 1;
+  transform: translate(calc(50vw - 77px), calc(50vh - 140px)) scale(.45);
+  transition: transform 700ms cubic-bezier(.22,.8,.2,1);
+}
+
+.content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: min(100%, 34rem);
+  padding: 1.5rem;
+}
+
+.entrance {
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+  z-index: 1;
+}
+
+.entrance.ready {
+  animation: appear 500ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+.character {
+  display: block;
+  width: auto;
+  height: clamp(350px, 72vh, 760px);
+  max-width: 100%;
+  object-fit: contain;
+  transform-origin: 50% 85%;
+}
+
+.gesture { transform-origin: 50% 82%; }
+.gesture.playing { animation: welcome 2000ms ease-in-out both; }
+
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(180px, 60vw);
+  transition: opacity 250ms ease;
+}
+
+.percent {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.track {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+@keyframes appear {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes welcome {
+  0%, 17% { transform: translateY(0) rotate(0) scale(1); }
+  31% { transform: translateY(-2px) rotate(-2deg) scale(1.01); }
+  45% { transform: translateY(-2px) rotate(2deg) scale(1.01); }
+  58% { transform: translateY(0) rotate(0) scale(1); }
+  69% { transform: translateY(7px) scale(.985, .965); }
+  81%, 100% { transform: translateY(0) rotate(0) scale(1); }
+}
+
+
+@media (max-width: 480px) {
+  .character { height: min(68vh, 600px); }
+  .exiting .entrance.ready { transform: translate(calc(50vw - 75px), calc(50vh - 85px)) scale(.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen { transition-duration: 150ms; }
+  .exiting .entrance.ready { transition-duration: 150ms; }
+  .entrance.ready { animation: none; opacity: 1; transform: none; }
+  .gesture.playing { animation: none; }
+}

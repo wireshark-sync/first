@@ -1,32 +1,56 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import styles from "./intro.module.css";
+
+type IntroStage = "enter" | "exit" | "done";
 
 export function Intro() {
-  const [stage, setStage] = useState<"enter" | "exit" | "done">("enter");
+  const [stage, setStage] = useState<IntroStage>("enter");
+  const [progress, setProgress] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    // If user has already seen intro, skip
+    if (process.env.NODE_ENV === "development") return;
     try {
-      const seen = localStorage.getItem("introSeen");
-      if (seen) {
-        setStage("done");
+      if (localStorage.getItem("introSeen")) setStage("done");
+    } catch {
+      // The intro still works when storage is unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    setPlaying(true);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reducedMotion ? 400 : 2000;
+    const exitDuration = reducedMotion ? 150 : 700;
+    const start = performance.now();
+    let frame = 0;
+    let exitTimer = 0;
+
+    const tick = (now: number) => {
+      const next = Math.min(100, Math.floor(((now - start) / duration) * 100));
+      setProgress(next);
+
+      if (next < 100) {
+        frame = requestAnimationFrame(tick);
         return;
       }
-    } catch (e) {
-      // ignore localStorage errors
-    }
 
-    const t1 = setTimeout(() => setStage("exit"), 600);
-    const t2 = setTimeout(() => {
-      try {
-        localStorage.setItem("introSeen", "1");
-      } catch (e) {}
-      setStage("done");
-    }, 1100);
+      setStage("exit");
+      exitTimer = window.setTimeout(() => {
+          if (process.env.NODE_ENV !== "development") {
+            try { localStorage.setItem("introSeen", "1"); } catch { /* Storage is optional. */ }
+          }
+          setStage("done");
+          window.dispatchEvent(new Event("mini-ayush-intro-complete"));
+      }, exitDuration);
+    };
+
+    frame = requestAnimationFrame(tick);
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      cancelAnimationFrame(frame);
+      clearTimeout(exitTimer);
     };
   }, []);
 
@@ -35,19 +59,20 @@ export function Intro() {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-background/95 backdrop-blur-sm transition-opacity duration-300 ${
-        stage === "enter" ? "opacity-100" : "opacity-0"
-      }`}
+      className={`${styles.screen} ${playing ? styles.playing : ""} ${stage === "exit" ? styles.exiting : ""}`}
     >
-      <div
-        className={`flex flex-col items-center justify-center text-center text-foreground transform-gpu transition-all duration-700 ${
-          stage === "enter" ? "scale-100 opacity-100" : "scale-110 opacity-0"
-        }`}
-      >
-        <div className="w-28 h-28 rounded-full overflow-hidden bg-primary flex items-center justify-center shadow-lg">
-          <img src="/IMG_5812.jpg" alt="Ayush" className="w-full h-full object-cover" />
+      <div className={styles.content}>
+        <div className={`${styles.entrance} ${styles.ready}`}>
+          <div className={`${styles.gesture} ${playing ? styles.playing : ""}`}>
+            <img src="/mini-ayush/hello.webp" alt="" width="211" height="510" className={styles.character} />
+          </div>
         </div>
-        <p className="mt-4 text-sm text-muted-foreground">Ayush Tiwari — Computer Vision & Full‑Stack</p>
+        <div className={styles.loading}>
+          <span className={styles.percent}>{progress}%</span>
+          <div className={styles.track}>
+            <div className={styles.fill} style={{ width: `${progress}%` }} />
+          </div>
+        </div>
       </div>
     </div>
   );
