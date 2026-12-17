@@ -9,12 +9,14 @@ import { Intro } from "@/components/intro";
 import { Starfield } from "@/components/starfield";
 import { CursorTrail } from "@/components/cursor-trail";
 import { MiniAyush } from "@/components/mini-ayush";
+import { ContentProtection } from "@/components/content-protection";
 
 export default function Home() {
   return (
     <>
       <Starfield />
       <CursorTrail />
+      <ContentProtection />
       <main className="relative z-10 min-h-screen bg-transparent">
         <Intro />
         <Nav />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { SCREENSHOT_ATTEMPT } from "./content-protection";
 import styles from "./mini-ayush.module.css";
 
@@ -74,15 +74,27 @@ export function MiniAyush() {
   }, [visible, run]);
 
   useEffect(() => {
+    let introImage: HTMLImageElement | null = null;
     const onAttempt = () => {
       show(true);
       setWarning(true);
       setReaction("disappointed");
+      introImage = document.querySelector<HTMLImageElement>('[aria-hidden="true"] img[src="/mini-ayush/hello.webp"]');
+      if (introImage) introImage.style.visibility = "hidden";
       if (warningTimer.current) clearTimeout(warningTimer.current);
-      warningTimer.current = setTimeout(() => { setWarning(false); setReaction(null); }, 3000);
+      warningTimer.current = setTimeout(() => {
+        setWarning(false);
+        setReaction(null);
+        introImage?.style.removeProperty("visibility");
+        introImage = null;
+      }, 3000);
     };
     window.addEventListener(SCREENSHOT_ATTEMPT, onAttempt);
-    return () => { window.removeEventListener(SCREENSHOT_ATTEMPT, onAttempt); if (warningTimer.current) clearTimeout(warningTimer.current); };
+    return () => {
+      window.removeEventListener(SCREENSHOT_ATTEMPT, onAttempt);
+      if (warningTimer.current) clearTimeout(warningTimer.current);
+      introImage?.style.removeProperty("visibility");
+    };
   }, []);
 
   useEffect(() => {
@@ -97,10 +109,18 @@ export function MiniAyush() {
       }, 45000 + Math.random() * 15000);
     };
     schedule();
+    let lastMove = 0;
+    const onMove = () => {
+      if (Date.now() - lastMove < 2000) return;
+      lastMove = Date.now();
+      schedule();
+    };
     for (const type of ["pointerdown", "keydown", "scroll", "touchstart"] as const) window.addEventListener(type, schedule, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       clearTimeout(idleTimer);
       for (const type of ["pointerdown", "keydown", "scroll", "touchstart"] as const) window.removeEventListener(type, schedule);
+      window.removeEventListener("pointermove", onMove);
     };
   }, [visible, react]);
 
@@ -162,19 +182,22 @@ export function MiniAyush() {
     hoverTimer.current = setTimeout(() => react(zone), 380);
   };
   const leaveHotspot = () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); };
-  const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    if (event.pointerType !== "mouse" || warning) return;
-    const bounds = dock.current?.getBoundingClientRect();
-    if (!bounds) return;
-    const x = Math.max(-2, Math.min(2, ((event.clientX - bounds.left) / bounds.width - .5) * 4));
-    const y = Math.max(-1.5, Math.min(1.5, ((event.clientY - bounds.top) / bounds.height - .28) * 3));
-    dock.current?.style.setProperty("--eye-x", x + "px");
-    dock.current?.style.setProperty("--eye-y", y + "px");
-    const previous = lastPointer.current;
-    const now = performance.now();
-    if (previous && now - previous.time < 100 && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) > 45 && Math.random() < .12) react("rapid", 7000);
-    lastPointer.current = { x: event.clientX, y: event.clientY, time: now };
-  };
+  useEffect(() => {
+    if (!visible) return;
+    const onMove = (event: MouseEvent) => {
+      if (warning || !dock.current) return;
+      const bounds = dock.current.getBoundingClientRect();
+      const centerX = bounds.left + bounds.width / 2;
+      const centerY = bounds.top + bounds.height * .25;
+      const distance = Math.hypot(event.clientX - centerX, event.clientY - centerY);
+      const previous = lastPointer.current;
+      const now = performance.now();
+      if (distance < 180 && previous && now - previous.time < 100 && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) > 45 && Math.random() < .12) react("rapid", 7000);
+      lastPointer.current = { x: event.clientX, y: event.clientY, time: now };
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [visible, warning, react]);
 
   if (!visible) return null;
   const wave = pose === "hello" || (pose === "idle" && (hover || reaction === "hand"));
@@ -182,11 +205,10 @@ export function MiniAyush() {
   return <aside ref={dock} className={styles.dock} aria-label="Mini Ayush" data-wave={wave} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
     {warning && <div className={styles.warning} role="status" aria-live="polite"><strong>Sorry, screenshots are not allowed!</strong><span>Some memories are meant to be experienced, not captured.</span></div>}
     {message && <output className={styles.bubble} aria-live="polite" key={message}>{message}</output>}
-    <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); dock.current?.style.setProperty("--eye-x", "0px"); dock.current?.style.setProperty("--eye-y", "0px"); }} onPointerMove={onPointerMove} onClick={() => replay(n => n + 1)}>
+    <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); }} onClick={() => replay(n => n + 1)}>
       <span className={styles.motion}>
         <span className={`${styles.pose} ${styles.nam}`} />
         <span className={`${styles.pose} ${styles.hello}`} />
-        <span className={styles.eyeGlints}><i /><i /></span>
         <span className={styles.blush} />
         <span className={styles.hearts} aria-hidden="true">♥ ♥</span>
         {hotspots.map(({ zone, style }) => <span key={zone} className={styles.hotspot} style={style} onPointerEnter={event => enterHotspot(zone, event.pointerType)} onPointerLeave={leaveHotspot} onClick={event => { event.stopPropagation(); react(zone); }} />)}
