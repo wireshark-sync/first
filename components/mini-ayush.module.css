@@ -53,8 +53,7 @@
 @keyframes stretch {50%{transform:scale(1.03,.97)}}
 .dock button:focus-visible {outline:2px solid #4c9cdb;outline-offset:2px;}
 @keyframes arrive {0%{opacity:0;transform:translateY(14px) scale(.9)}70%{transform:translateY(-3px)}100%{opacity:1;transform:none}}
-html:has(.dock[data-strip=true]){overflow:hidden}
-body:has(.dock[data-strip=true]){--mini-strip:clamp(100px,18dvh,150px);height:calc(100dvh - var(--mini-strip) - env(safe-area-inset-bottom));overflow-y:auto}
+body:has(.dock[data-strip=true]){--mini-strip:clamp(100px,18dvh,150px);padding-bottom:calc(var(--mini-strip) + env(safe-area-inset-bottom))}
 .dock[data-strip=true]{display:flex;align-items:center;justify-content:flex-end;gap:6px;right:10px;bottom:env(safe-area-inset-bottom);height:var(--mini-strip);width:auto;
   .character{height:calc(var(--mini-strip) - 4px);width:auto;aspect-ratio:211/510}
   .bubble{bottom:auto;right:calc(100% + 6px);width:max-content;max-width:min(180px,50vw)}

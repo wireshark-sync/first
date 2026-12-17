@@ -121,13 +121,6 @@ export default function RootLayout({
             />
             {children}
             {process.env.NODE_ENV === 'production' && <Analytics />}
-            <a
-              href="#home"
-              className="fixed left-4 top-4 z-50 rounded-full overflow-hidden ring-2 ring-primary/40 shadow-md hidden sm:inline-block transform transition-transform duration-200 hover:scale-105 focus:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/50"
-              aria-label="Go to home"
-            >
-              <img src="/IMG_5812.jpg" alt="Ayush" className="w-12 h-12 object-cover block" />
-            </a>
         </ThemeProvider>
       </body>
     </html>

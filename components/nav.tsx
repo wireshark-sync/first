@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Nav() {
@@ -42,13 +41,18 @@ export function Nav() {
 
   return (
     <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-primary/10">
-      <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-        <a href="#home" onClick={(e) => scrollToHash(e, "#home")} className="text-xl font-bold text-primary">
-          AT
-        </a>
+      <div className="max-w-7xl mx-auto flex min-h-16 items-center justify-between gap-4 px-4 py-2">
+        <div className="flex shrink-0 items-center gap-3">
+          <a href="#home" onClick={(e) => scrollToHash(e, "#home")} className="shrink-0 whitespace-nowrap text-xl font-bold text-primary">
+            AT
+          </a>
+          <a href="#home" onClick={(e) => scrollToHash(e, "#home")} className="hidden size-12 shrink-0 overflow-hidden rounded-full ring-2 ring-primary/40 shadow-md transition-transform duration-200 hover:scale-105 focus:scale-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/50 sm:block" aria-label="Go to home">
+            <img src="/IMG_5812.jpg" alt="Ayush" width="48" height="48" className="block size-12 rounded-full object-cover" />
+          </a>
+        </div>
 
         {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden min-w-0 items-center gap-6 md:flex">
           {navLinks.map((link) => (
             <a
               key={link.label}
