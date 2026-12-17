@@ -80,7 +80,7 @@ export function Gallery() {
                 aria-label={`Open ${photo.type === "video" ? "video" : "photo"} ${photo.caption || photoAlt(photo.filename)}`}
                 className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-border/60 bg-card text-left shadow-sm transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:aspect-[5/6]"
               >
-                <img src={photoUrl(photo.poster || photo.filename)} alt={photo.alt || photoAlt(photo.filename)} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
+                <img src={photoUrl(photo.poster || photo.filename)} alt={photo.alt || photoAlt(photo.filename)} loading="lazy" draggable={false} onDragStart={event => event.preventDefault()} onContextMenu={event => event.preventDefault()} className="h-full w-full select-none object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
                 {photo.type === "video" && <span className="absolute left-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/50 bg-black/45 text-white" aria-hidden="true"><Play size={17} fill="currentColor" /></span>}
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent px-4 pb-4 pt-12 text-sm font-medium text-white">
                   {photo.caption || photo.filename}
@@ -115,7 +115,7 @@ export function Gallery() {
             {galleryPhotos[active].type === "video" ? (
               <video key={galleryPhotos[active].filename} src={photoUrl(galleryPhotos[active].filename)} poster={galleryPhotos[active].poster ? photoUrl(galleryPhotos[active].poster) : undefined} controls playsInline preload="metadata" aria-label={galleryPhotos[active].alt || photoAlt(galleryPhotos[active].filename)} className="min-h-0 min-w-0 max-h-full max-w-full object-contain" />
             ) : (
-              <img src={photoUrl(galleryPhotos[active].filename)} alt={galleryPhotos[active].alt || photoAlt(galleryPhotos[active].filename)} className="min-h-0 min-w-0 max-h-full max-w-full object-contain" />
+              <img src={photoUrl(galleryPhotos[active].filename)} alt={galleryPhotos[active].alt || photoAlt(galleryPhotos[active].filename)} draggable={false} onDragStart={event => event.preventDefault()} onContextMenu={event => event.preventDefault()} className="min-h-0 min-w-0 max-h-full max-w-full select-none object-contain" />
             )}
             <button type="button" onClick={() => move(1)} aria-label="Next photo" className="shrink-0 rounded-full border border-border p-2 text-foreground transition-colors hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary sm:p-3"><ChevronRight size={22} /></button>
           </div>
