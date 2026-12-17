@@ -184,6 +184,7 @@ export function Hero() {
         .hero-light::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.42; background-image: linear-gradient(rgba(63,136,173,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(63,136,173,.07) 1px, transparent 1px); background-size: 46px 46px; mask-image: linear-gradient(to bottom, transparent 4%, black 32%, transparent 90%); }
         .hero-light::after { content:""; position:absolute; width:72vw; height:28vw; right:-18vw; top:8%; border:1px solid rgba(57,149,180,.14); border-radius:50%; transform:rotate(-18deg); box-shadow: 0 0 0 32px rgba(57,149,180,.035), 0 0 0 64px rgba(57,149,180,.02); pointer-events:none; }
         .hero-dark { background: transparent; }
+        @media(min-width:1280px){.hero-dark > div{font-size:1.2rem}}
         .hero-avatar-glow { background: linear-gradient(135deg,rgba(118,166,189,.52),rgba(170,192,202,.28)); box-shadow: 0 0 0 1px rgba(82,130,151,.12); }
         .hero-scroll-indicator { position:absolute;bottom:14px;left:50%;display:flex;align-items:center;gap:7px;transform:translateX(-50%);color:color-mix(in oklab,var(--foreground) 52%,transparent);font-size:11px;transition:color 180ms ease;animation:scroll-nudge 2s ease-in-out infinite; }
         .hero-light .hero-scroll-indicator { animation:none; }

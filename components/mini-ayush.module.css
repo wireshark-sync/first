@@ -13,6 +13,7 @@
 }
 :global(.light) .dock { --panel: #fff8ed; --edge: #d89e6566; --ink: #423c46; --halo: #f5b47966; }
 .character { display: block; width: 100%; height: 294px; cursor: pointer; }
+@media(min-width:701px){.dock{width:100px}.character{height:226px}}
 .motion { position: relative; display: block; height: 100%; width: auto; aspect-ratio: 211/510; margin: auto; filter: drop-shadow(0 2px 5px var(--halo)); }
 .pose { position:absolute; inset:0; display:block; background-size:100% 100%; background-position:center; background-repeat:no-repeat; }
 .hello { background-image:url('/mini-ayush/hello.webp'); opacity:0; }
