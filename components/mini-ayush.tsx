@@ -124,53 +124,6 @@ export function MiniAyush() {
     };
   }, [visible, react]);
 
-  // Keep the existing docking behavior around links and text.
-  useEffect(() => {
-    const el = dock.current;
-    if (!el) return;
-    const selector = "main :is(button,a,input,textarea,select,label,h1,h2,h3,h4,p,aside,li,summary,form),body > a";
-    let frame = 0;
-    const place = () => {
-      frame = 0;
-      if (warning) return;
-      const useStrip = () => {
-        el.dataset.strip = "true";
-        el.style.removeProperty("bottom");
-        el.style.removeProperty("right");
-        el.style.visibility = "visible";
-      };
-      if (innerWidth <= 700) { useStrip(); return; }
-      delete el.dataset.strip;
-      const bounds = el.getBoundingClientRect();
-      const bubble = el.querySelector("output")?.getBoundingClientRect();
-      const height = bounds.height + (bubble?.height ?? 0) + 6;
-      const width = Math.max(bounds.width, bubble?.width ?? 0);
-      const obstacles = Array.from(document.querySelectorAll(selector), node => node.getBoundingClientRect())
-        .filter(r => r.width && r.bottom > 0 && r.top < innerHeight).sort((a,b) => b.bottom - a.bottom);
-      for (const inset of [12, 28, 64, innerWidth / 2 - width / 2, innerWidth - width - 12]) {
-        const right = innerWidth - inset;
-        let y = innerHeight - 12;
-        for (const r of obstacles) {
-          if (r.left < right && r.right > right - width && r.top < y && r.bottom > y - height) y = r.top - 6;
-        }
-        if (y - height < 72) continue;
-        el.style.right = inset + "px";
-        el.style.bottom = (innerHeight - y) + "px";
-        el.style.visibility = "visible";
-        return;
-      }
-      useStrip();
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
-    place();
-    window.addEventListener("scroll", schedule, { passive: true, capture: true });
-    window.addEventListener("resize", schedule);
-    const observer = new ResizeObserver(schedule);
-    const main = document.querySelector("main");
-    if (main) observer.observe(main);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", schedule, true); window.removeEventListener("resize", schedule); };
-  }, [visible, pose, reaction, warning]);
-
   useEffect(() => () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
     if (reactionTimer.current) clearTimeout(reactionTimer.current);

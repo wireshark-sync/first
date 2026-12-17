@@ -22,6 +22,7 @@
 .toolbar{gap:6px;padding:6px}.cameras button{padding:5px 6px}.cameras span{font-size:10px}.cameras small{font-size:10px;margin-top:2px}.pause{min-height:30px;font-size:11px}
 .feedLabel{padding:6px 10px}.sceneCaption{padding:6px 10px}.sceneCaption span:last-child{font-size:7px}
 .toggles{gap:4px;padding:6px 8px}.toggles button{padding:4px 6px;min-height:28px;font-size:10px}
+@media(min-width:1280px){.center{zoom:1.25;max-width:520px}}
 .adjustments{border:0}.sliders{padding:8px 0 10px;gap:14px}
 .events{padding:6px 10px}.eventRows{height:32px;margin-top:4px}.eventRows p{font:10px/16px ui-monospace,monospace;gap:10px}
 .footer{padding:6px 10px;font-size:7px}.footer a{font-size:10px}
