@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Eye, MapPin } from "lucide-react";
+import { ChevronDown, ExternalLink, Eye, Globe2, MapPin } from "lucide-react";
 
 type Project = {
   number: string;
@@ -13,6 +13,10 @@ type Project = {
   summary: string;
   focus: string[];
   learning: string;
+  website?: {
+    label: string;
+    url: string;
+  };
 };
 
 const projects: Project[] = [
@@ -36,6 +40,10 @@ const projects: Project[] = [
     summary: "A collaborative initiative of Northeast Frontier Railway and IIT Guwahati, representing a computer-vision engagement in a railway-sector industrial research environment.",
     focus: ["Computer Vision", "Image Processing Fundamentals", "Video Processing Concepts", "Object Detection Fundamentals", "Visual Data Interpretation", "Evaluation and Reliability"],
     learning: "Explored how visual data quality, environmental variability, detection limitations, validation, and technical documentation shape computer-vision work in railway-related settings.",
+    website: {
+      label: "iitgdrishti.in",
+      url: "https://iitgdrishti.in/",
+    },
   },
 ];
 
@@ -61,6 +69,27 @@ function ProjectDetails({ project }: { project: Project }) {
             <p className="text-xs font-medium text-foreground">Professional learning</p>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{project.learning}</p>
           </div>
+          {project.website && (
+            <a
+              href={project.website.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/site mt-5 flex max-w-3xl items-center justify-between gap-4 border border-primary/30 bg-primary/[0.06] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary/[0.1]"
+              aria-label={`Visit the official ${project.title} website`}
+            >
+              <span className="flex items-center gap-3">
+                <span className="inline-flex size-9 shrink-0 items-center justify-center border border-primary/30 text-primary">
+                  <Globe2 size={16} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">Official project website</span>
+                  <span className="mt-1 block text-sm font-medium text-foreground">Explore {project.title}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{project.website.label}</span>
+                </span>
+              </span>
+              <ExternalLink size={16} className="shrink-0 text-primary transition-transform duration-300 group-hover/site:translate-x-0.5 group-hover/site:-translate-y-0.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
         <button type="button" className="inline-flex h-fit items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground md:justify-self-end" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
           <Eye size={14}/>{expanded ? "Less detail" : "Project detail"}<ChevronDown size={13} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
