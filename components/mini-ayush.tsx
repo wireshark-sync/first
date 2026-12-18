@@ -41,12 +41,23 @@ export function MiniAyush() {
   const [run, replay] = useState(0);
   const [reaction, setReaction] = useState<Reaction | null>(null);
   const [warning, setWarning] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
   const dock = useRef<HTMLElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warningTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastReaction = useRef(0);
   const lastPointer = useRef<{ x: number; y: number; time: number } | null>(null);
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
 
   const react = useCallback((next: Reaction, cooldown = 4500) => {
     if (Date.now() - lastReaction.current < cooldown) return;
@@ -155,13 +166,16 @@ export function MiniAyush() {
   if (!visible) return null;
   const wave = pose === "hello" || (pose === "idle" && (hover || reaction === "hand"));
   const message = warning ? "" : reaction ? lines[reaction] : pose !== "idle" ? greetings[pose] : "";
-  return <aside ref={dock} className={styles.dock} aria-label="Mini Ayush" data-wave={wave} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
+  return <aside ref={dock} className={styles.dock} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
     {warning && <div className={styles.warning} role="status" aria-live="polite"><strong>Sorry, screenshots are not allowed!</strong><span>Some memories are meant to be experienced, not captured.</span></div>}
     {message && <output className={styles.bubble} aria-live="polite" key={message}>{message}</output>}
     <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); }} onClick={() => replay(n => n + 1)}>
       <span className={styles.motion}>
         <span className={`${styles.pose} ${styles.nam}`} />
         <span className={`${styles.pose} ${styles.hello}`} />
+        {reducedMotion === false && !videoFailed && (
+          <video className={styles.waveVideo} src="/mini-ayush/mini-ayush-wave-loop.webm" autoPlay loop muted playsInline preload="auto" aria-hidden="true" onPlaying={() => setVideoPlaying(true)} onPause={() => setVideoPlaying(false)} onError={() => { setVideoPlaying(false); setVideoFailed(true); }} />
+        )}
         <span className={styles.blush} />
         <span className={styles.hearts} aria-hidden="true">♥ ♥</span>
         {hotspots.map(({ zone, style }) => <span key={zone} className={styles.hotspot} style={style} onPointerEnter={event => enterHotspot(zone, event.pointerType)} onPointerLeave={leaveHotspot} onClick={event => { event.stopPropagation(); react(zone); }} />)}
