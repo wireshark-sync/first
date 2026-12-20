@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { SCREENSHOT_ATTEMPT } from "./content-protection";
 import styles from "./mini-ayush.module.css";
 
 const greetings = { hello: "Hello! Welcome to my portfolio.", namaste: "Namaste! Aapka swagat hai." };
+const positionKey = "miniAyushPosition";
+type Position = { x: number; y: number };
+type Drag = { pointerId: number; startX: number; startY: number; offsetX: number; offsetY: number; width: number; height: number; moved: boolean };
+const clamp = (value: number, max: number) => Math.min(Math.max(0, value), Math.max(0, max));
 type Pose = keyof typeof greetings | "idle";
 type Reaction = "hair" | "leftCheek" | "rightCheek" | "nose" | "forehead" | "eyes" | "hand" | "head" | "rapid" | "blink" | "stretch" | "yawn" | "tilt" | "disappointed";
 const lines: Record<Reaction, string> = {
@@ -44,7 +48,11 @@ export function MiniAyush() {
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [position, setPosition] = useState<Position | null>(null);
   const dock = useRef<HTMLElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const lastPosition = useRef<Position | null>(null);
+  const suppressClick = useRef(false);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const warningTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -58,6 +66,38 @@ export function MiniAyush() {
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);
+
+  useLayoutEffect(() => {
+    if (!visible || !dock.current) return;
+    const bounds = dock.current.getBoundingClientRect();
+    const fit = ({ x, y }: Position): Position => ({
+      x: clamp(x, window.innerWidth - bounds.width),
+      y: clamp(y, window.innerHeight - bounds.height),
+    });
+    try {
+      const saved = localStorage.getItem(positionKey);
+      if (saved) {
+        const candidate = JSON.parse(saved) as Position;
+        if (Number.isFinite(candidate.x) && Number.isFinite(candidate.y)) {
+          const next = fit(candidate);
+          lastPosition.current = next;
+          setPosition(next);
+        }
+      }
+    } catch { /* Storage is optional. */ }
+    const onResize = () => {
+      if (!dock.current || !lastPosition.current) return;
+      const { width, height } = dock.current.getBoundingClientRect();
+      const next = {
+        x: clamp(lastPosition.current.x, window.innerWidth - width),
+        y: clamp(lastPosition.current.y, window.innerHeight - height),
+      };
+      lastPosition.current = next;
+      setPosition(next);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [visible]);
 
   const react = useCallback((next: Reaction, cooldown = 4500) => {
     if (Date.now() - lastReaction.current < cooldown) return;
@@ -146,6 +186,43 @@ export function MiniAyush() {
     hoverTimer.current = setTimeout(() => react(zone), 380);
   };
   const leaveHotspot = () => { if (hoverTimer.current) clearTimeout(hoverTimer.current); };
+  const startDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0) || !dock.current) return;
+    const bounds = dock.current.getBoundingClientRect();
+    drag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      offsetX: event.clientX - bounds.left,
+      offsetY: event.clientY - bounds.top,
+      width: bounds.width,
+      height: bounds.height,
+      moved: false,
+    };
+    suppressClick.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const active = drag.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    if (!active.moved && Math.hypot(event.clientX - active.startX, event.clientY - active.startY) < 4) return;
+    active.moved = true;
+    suppressClick.current = true;
+    const next = {
+      x: clamp(event.clientX - active.offsetX, window.innerWidth - active.width),
+      y: clamp(event.clientY - active.offsetY, window.innerHeight - active.height),
+    };
+    lastPosition.current = next;
+    setPosition(next);
+  };
+  const finishDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (drag.current?.pointerId !== event.pointerId) return;
+    if (drag.current.moved && lastPosition.current) {
+      try { localStorage.setItem(positionKey, JSON.stringify(lastPosition.current)); } catch { /* Storage is optional. */ }
+    }
+    drag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
   useEffect(() => {
     if (!visible) return;
     const onMove = (event: MouseEvent) => {
@@ -166,19 +243,19 @@ export function MiniAyush() {
   if (!visible) return null;
   const wave = pose === "hello" || (pose === "idle" && (hover || reaction === "hand"));
   const message = warning ? "" : reaction ? lines[reaction] : pose !== "idle" ? greetings[pose] : "";
-  return <aside ref={dock} className={styles.dock} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
+  return <aside ref={dock} className={styles.dock} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
     {warning && <div className={styles.warning} role="status" aria-live="polite"><strong>Sorry, screenshots are not allowed!</strong><span>Some memories are meant to be experienced, not captured.</span></div>}
     {message && <output className={styles.bubble} aria-live="polite" key={message}>{message}</output>}
-    <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); }} onClick={() => replay(n => n + 1)}>
+    <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); }} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } replay(n => n + 1); }}>
       <span className={styles.motion}>
         <span className={`${styles.pose} ${styles.nam}`} />
         <span className={`${styles.pose} ${styles.hello}`} />
         {reducedMotion === false && !videoFailed && (
-          <video className={styles.waveVideo} src="/mini-ayush/mini-ayush-wave-loop.webm" autoPlay loop muted playsInline preload="auto" aria-hidden="true" onPlaying={() => setVideoPlaying(true)} onPause={() => setVideoPlaying(false)} onError={() => { setVideoPlaying(false); setVideoFailed(true); }} />
+          <video className={styles.waveVideo} src="/mini-ayush/mini-ayush-wave-matched.webm" autoPlay loop muted playsInline preload="auto" aria-hidden="true" onPlaying={() => setVideoPlaying(true)} onPause={() => setVideoPlaying(false)} onError={() => { setVideoPlaying(false); setVideoFailed(true); }} />
         )}
         <span className={styles.blush} />
         <span className={styles.hearts} aria-hidden="true">♥ ♥</span>
-        {hotspots.map(({ zone, style }) => <span key={zone} className={styles.hotspot} style={style} onPointerEnter={event => enterHotspot(zone, event.pointerType)} onPointerLeave={leaveHotspot} onClick={event => { event.stopPropagation(); react(zone); }} />)}
+        {hotspots.map(({ zone, style }) => <span key={zone} className={styles.hotspot} style={style} onPointerEnter={event => enterHotspot(zone, event.pointerType)} onPointerLeave={leaveHotspot} onClick={event => { event.stopPropagation(); if (!suppressClick.current) react(zone); else suppressClick.current = false; }} />)}
       </span>
     </button>
   </aside>;
