@@ -29,6 +29,14 @@
 .bubble {position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;max-width:165px;border-radius:12px 12px 3px 12px;padding:7px 10px;font:500 12px/1.4 system-ui;}
 .bubble {max-width:min(220px,65vw);white-space:normal;animation:pop-in .3s both;z-index:2}
 .bubble::after {content:"";position:absolute;right:12px;bottom:-5px;width:8px;height:8px;background:var(--panel);border-right:1px solid var(--edge);border-bottom:1px solid var(--edge);transform:rotate(45deg)}
+.guideBubble {position:absolute;z-index:4;width:min(220px,calc(100vw - 16px));padding:11px 32px 11px 13px;border:1px solid var(--edge);border-radius:13px;background:var(--panel);box-shadow:0 6px 22px var(--halo);color:var(--ink);font:500 12px/1.45 system-ui;animation:pop-in .3s both}
+.guideBubble p {margin:0}
+.guideBubble::after {content:"";position:absolute;right:16px;width:9px;height:9px;background:var(--panel);transform:rotate(45deg)}
+.guideBubble[data-side="above"]::after {bottom:-6px;border-right:1px solid var(--edge);border-bottom:1px solid var(--edge)}
+.guideBubble[data-side="below"]::after {top:-6px;border-left:1px solid var(--edge);border-top:1px solid var(--edge)}
+.guideClose {position:absolute;top:5px;right:6px;display:grid;place-items:center;width:24px;height:24px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:20px/1 system-ui;cursor:pointer}
+.guideClose:hover,.guideClose:focus-visible {background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.dock[data-guide=true] .motion {animation:head-tilt .9s ease-out 1}
 .hotspot {position:absolute;display:block;z-index:3;cursor:pointer;background:transparent}
 .blush {position:absolute;top:24%;left:37%;width:42%;height:5%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 10% 50%,#ed738766 0 18%,transparent 44%),radial-gradient(ellipse at 90% 50%,#ed738766 0 18%,transparent 44%);transition:opacity .25s}
 .hearts {position:absolute;top:4%;left:6%;color:#fa6b92;font-size:16px;opacity:0;pointer-events:none;text-shadow:0 1px 4px #0005}

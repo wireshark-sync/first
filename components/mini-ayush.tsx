@@ -6,6 +6,13 @@ import styles from "./mini-ayush.module.css";
 
 const greetings = { hello: "Hello! Welcome to my portfolio.", namaste: "Namaste! Aapka swagat hai." };
 const positionKey = "miniAyushPosition";
+const sectionGuides = {
+  home: "Hi! I’m Ayush. I build computer vision and full-stack projects. Take a look around!",
+  projects: "Here are my computer vision engagements, including LAKSHYA AI and DRISHTI AI.",
+  photos: "Welcome to my photo gallery! Explore campus views, landscapes, and moments from DRISHTI AI.",
+  contact: "Interested in working together? Send me a message or email me from this section.",
+} as const;
+type GuideSection = keyof typeof sectionGuides;
 type Position = { x: number; y: number };
 type Drag = { pointerId: number; startX: number; startY: number; offsetX: number; offsetY: number; width: number; height: number; moved: boolean };
 const clamp = (value: number, max: number) => Math.min(Math.max(0, value), Math.max(0, max));
@@ -49,7 +56,11 @@ export function MiniAyush() {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
+  const [guide, setGuide] = useState<GuideSection | null>(null);
+  const [guidePlacement, setGuidePlacement] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
   const dock = useRef<HTMLElement>(null);
+  const guideBubble = useRef<HTMLDivElement>(null);
+  const introduced = useRef(new Set<GuideSection>());
   const drag = useRef<Drag | null>(null);
   const lastPosition = useRef<Position | null>(null);
   const suppressClick = useRef(false);
@@ -98,6 +109,54 @@ export function MiniAyush() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return;
+    let pending = 0;
+    const observer = new IntersectionObserver((entries) => {
+      const current = entries.filter(entry => entry.isIntersecting);
+      if (!current.length) return;
+      current.sort((a, b) => Math.abs(a.boundingClientRect.top - innerHeight * .4) - Math.abs(b.boundingClientRect.top - innerHeight * .4));
+      const section = current[0].target as HTMLElement;
+      window.clearTimeout(pending);
+      setGuide(active => active === section.id ? active : null);
+      if (introduced.current.has(section.id as GuideSection)) return;
+      pending = window.setTimeout(() => {
+        const bounds = section.getBoundingClientRect();
+        if (bounds.top > innerHeight * .7 || bounds.bottom < innerHeight * .3 || introduced.current.has(section.id as GuideSection)) return;
+        const id = section.id as GuideSection;
+        introduced.current.add(id);
+        setGuide(id);
+      }, 300);
+    }, { rootMargin: "-30% 0px -30% 0px" });
+    for (const id of Object.keys(sectionGuides)) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => { observer.disconnect(); window.clearTimeout(pending); };
+  }, [visible]);
+
+  useEffect(() => {
+    if (!guide) return;
+    const timer = window.setTimeout(() => setGuide(null), 5200);
+    return () => window.clearTimeout(timer);
+  }, [guide]);
+
+  useLayoutEffect(() => {
+    if (!guide || !dock.current || !guideBubble.current) return;
+    const place = () => {
+      if (!dock.current || !guideBubble.current) return;
+      const anchor = dock.current.getBoundingClientRect();
+      const bubble = guideBubble.current.getBoundingClientRect();
+      const side = anchor.top >= bubble.height + 16 ? "above" : "below";
+      const x = Math.min(Math.max(8, anchor.right - bubble.width), Math.max(8, innerWidth - bubble.width - 8));
+      const y = side === "above" ? anchor.top - bubble.height - 10 : Math.min(anchor.bottom + 10, innerHeight - bubble.height - 8);
+      setGuidePlacement({ left: x - anchor.left, top: Math.max(8, y) - anchor.top, side });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [guide, position]);
 
   const react = useCallback((next: Reaction, cooldown = 4500) => {
     if (Date.now() - lastReaction.current < cooldown) return;
@@ -243,9 +302,13 @@ export function MiniAyush() {
   if (!visible) return null;
   const wave = pose === "hello" || (pose === "idle" && (hover || reaction === "hand"));
   const message = warning ? "" : reaction ? lines[reaction] : pose !== "idle" ? greetings[pose] : "";
-  return <aside ref={dock} className={styles.dock} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
+  return <aside ref={dock} className={styles.dock} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning} data-guide={Boolean(guide)}>
     {warning && <div className={styles.warning} role="status" aria-live="polite"><strong>Sorry, screenshots are not allowed!</strong><span>Some memories are meant to be experienced, not captured.</span></div>}
-    {message && <output className={styles.bubble} aria-live="polite" key={message}>{message}</output>}
+    {guide && !warning && <div ref={guideBubble} className={styles.guideBubble} data-side={guidePlacement?.side} style={guidePlacement ? { left: guidePlacement.left, top: guidePlacement.top } : { visibility: "hidden" }} role="status" aria-live="polite" key={guide}>
+      <p>{sectionGuides[guide]}</p>
+      <button type="button" className={styles.guideClose} aria-label="Dismiss section introduction" onClick={() => setGuide(null)}>×</button>
+    </div>}
+    {message && !guide && <output className={styles.bubble} aria-live="polite" key={message}>{message}</output>}
     <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); }} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={finishDrag} onPointerCancel={finishDrag} onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } replay(n => n + 1); }}>
       <span className={styles.motion}>
         <span className={`${styles.pose} ${styles.nam}`} />
