@@ -55,6 +55,8 @@ export function MiniAyush() {
   const [reducedMotion, setReducedMotion] = useState<boolean | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [mobile, setMobile] = useState<boolean | null>(null);
+  const [mobileAnimationReady, setMobileAnimationReady] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
   const [guide, setGuide] = useState<GuideSection | null>(null);
   const [guidePlacement, setGuidePlacement] = useState<{ left: number; top: number; side: "above" | "below" } | null>(null);
@@ -76,6 +78,14 @@ export function MiniAyush() {
     update();
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    const viewport = window.matchMedia("(max-width: 700px), (pointer: coarse)");
+    const update = () => setMobile(viewport.matches);
+    update();
+    viewport.addEventListener("change", update);
+    return () => viewport.removeEventListener("change", update);
   }, []);
 
   useLayoutEffect(() => {
@@ -302,7 +312,7 @@ export function MiniAyush() {
   if (!visible) return null;
   const wave = pose === "hello" || (pose === "idle" && (hover || reaction === "hand"));
   const message = warning ? "" : reaction ? lines[reaction] : pose !== "idle" ? greetings[pose] : "";
-  return <aside ref={dock} className={styles.dock} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning} data-guide={Boolean(guide)}>
+  return <aside ref={dock} className={styles.dock} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} aria-label="Mini Ayush" data-wave={wave} data-animation={reducedMotion === false && (mobile === true ? mobileAnimationReady : mobile === false && videoPlaying && !videoFailed)} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning} data-guide={Boolean(guide)}>
     {warning && <div className={styles.warning} role="status" aria-live="polite"><strong>Sorry, screenshots are not allowed!</strong><span>Some memories are meant to be experienced, not captured.</span></div>}
     {guide && !warning && <div ref={guideBubble} className={styles.guideBubble} data-side={guidePlacement?.side} style={guidePlacement ? { left: guidePlacement.left, top: guidePlacement.top } : { visibility: "hidden" }} role="status" aria-live="polite" key={guide}>
       <p>{sectionGuides[guide]}</p>
@@ -313,8 +323,11 @@ export function MiniAyush() {
       <span className={styles.motion}>
         <span className={`${styles.pose} ${styles.nam}`} />
         <span className={`${styles.pose} ${styles.hello}`} />
-        {reducedMotion === false && !videoFailed && (
+        {reducedMotion === false && mobile === false && !videoFailed && (
           <video className={styles.waveVideo} src="/mini-ayush/mini-ayush-wave-matched.webm" autoPlay loop muted playsInline preload="auto" aria-hidden="true" onPlaying={() => setVideoPlaying(true)} onPause={() => setVideoPlaying(false)} onError={() => { setVideoPlaying(false); setVideoFailed(true); }} />
+        )}
+        {reducedMotion === false && mobile === true && (
+          <img className={styles.waveMobile} src="/mini-ayush/mini-ayush-wave-mobile.png" alt="" aria-hidden="true" onLoad={() => setMobileAnimationReady(true)} onError={() => setMobileAnimationReady(false)} />
         )}
         <span className={styles.blush} />
         <span className={styles.hearts} aria-hidden="true">♥ ♥</span>

@@ -20,9 +20,10 @@
 .hello { background-image:url('/mini-ayush/hello.webp'); opacity:0; }
 .nam { width:86.73%; margin-inline:auto; background-image:url('/mini-ayush/namaste.webp'); opacity:1; }
 .waveVideo { position:absolute; top:0; left:50%; width:auto; max-width:none; height:100%; object-fit:contain; transform:translateX(-50%); opacity:0; pointer-events:none; }
+.waveMobile { position:absolute; top:0; left:50%; width:auto; max-width:none; height:100%; object-fit:contain; transform:translateX(-50%); opacity:0; pointer-events:none; }
 .dock[data-wave=true] .hello {opacity:1;}
-.dock[data-wave=true][data-video=true] .hello {opacity:0;}
-.dock[data-wave=true][data-video=true] .waveVideo {opacity:1;}
+.dock[data-wave=true][data-animation=true] .hello {opacity:0;}
+.dock[data-wave=true][data-animation=true] .waveVideo,.dock[data-wave=true][data-animation=true] .waveMobile {opacity:1;}
 .dock[data-wave=true] .nam {opacity:0;}
 .dock[data-bow=true] .nam {opacity:1;}
 .bubble {background:var(--panel);border:1px solid var(--edge);box-shadow:0 3px 14px var(--halo);transition:background-color .35s,color .35s,border-color .35s;}
