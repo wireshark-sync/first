@@ -166,7 +166,7 @@ export function MiniAyush() {
   if (!visible) return null;
   const wave = pose === "hello" || (pose === "idle" && (hover || reaction === "hand"));
   const message = warning ? "" : reaction ? lines[reaction] : pose !== "idle" ? greetings[pose] : "";
-  return <aside ref={dock} className={styles.dock} aria-label="Mini Ayush" data-wave={wave} data-video={pose === "hello" && videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
+  return <aside ref={dock} className={styles.dock} aria-label="Mini Ayush" data-wave={wave} data-video={videoPlaying && !videoFailed && reducedMotion === false} data-bow={pose === "namaste"} data-reaction={reaction ?? "idle"} data-warning={warning}>
     {warning && <div className={styles.warning} role="status" aria-live="polite"><strong>Sorry, screenshots are not allowed!</strong><span>Some memories are meant to be experienced, not captured.</span></div>}
     {message && <output className={styles.bubble} aria-live="polite" key={message}>{message}</output>}
     <button className={styles.character} aria-label="Replay Mini Ayush’s greeting" onPointerEnter={e => setHover(e.pointerType === "mouse")} onPointerLeave={() => { setHover(false); leaveHotspot(); }} onClick={() => replay(n => n + 1)}>
